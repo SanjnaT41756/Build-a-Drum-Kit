@@ -1,0 +1,181 @@
+** start of index.html **
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Neon Drum Machine</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="drum-machine">
+    <!-- 1. TITLE & INSTRUCTIONS -->
+    <header class="machine-header">
+      <h1>NEON BEATS</h1>
+      <p>Click a pad or press a key</p>
+    </header>
+
+    <!-- 2. THE KEYPAD -->
+    <div id="pad-bank">
+      <button class="drum-pad" id="Heater-1">Q<audio class="clip" id="Q" src="https://cdn.freecodecamp.org/curriculum/drum/Heater-1.mp3"></audio></button>
+      <button class="drum-pad" id="Heater-2">W<audio class="clip" id="W" src="https://cdn.freecodecamp.org/curriculum/drum/Heater-2.mp3"></audio></button>
+      <button class="drum-pad" id="Heater-3">E<audio class="clip" id="E" src="https://cdn.freecodecamp.org/curriculum/drum/Heater-3.mp3"></audio></button>
+      <button class="drum-pad" id="Heater-4">A<audio class="clip" id="A" src="https://cdn.freecodecamp.org/curriculum/drum/Heater-4_1.mp3"></audio></button>
+      <button class="drum-pad" id="Clap">S<audio class="clip" id="S" src="https://cdn.freecodecamp.org/curriculum/drum/Heater-6.mp3"></audio></button>
+      <button class="drum-pad" id="Open-HH">D<audio class="clip" id="D" src="https://cdn.freecodecamp.org/curriculum/drum/Dsc_Oh.mp3"></audio></button>
+      <button class="drum-pad" id="Kick-n-Hat">Z<audio class="clip" id="Z" src="https://cdn.freecodecamp.org/curriculum/drum/Kick_n_Hat.mp3"></audio></button>
+      <button class="drum-pad" id="Kick">X<audio class="clip" id="X" src="https://cdn.freecodecamp.org/curriculum/drum/RP4_KICK_1.mp3"></audio></button>
+      <button class="drum-pad" id="Closed-HH">C<audio class="clip" id="C" src="https://cdn.freecodecamp.org/curriculum/drum/Cev_H2.mp3"></audio></button>
+    </div>
+
+    <!-- 3. THE DISPLAY -->
+    <p id="display">READY</p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+** end of index.html **
+
+** start of styles.css **
+
+:root {
+  --neon-cyan: #00ffff;
+  --neon-pink: #ff00ff;
+  --neon-green: #39ff14;
+}
+
+body {
+  background-color: #050505;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+#drum-machine {
+  display: flex;
+  flex-direction: column; /* Stacks items vertically */
+  align-items: center;
+  gap: 20px;
+  background: #111;
+  padding: 40px;
+  border-radius: 20px;
+  border: 3px solid var(--neon-cyan);
+  box-shadow: 0 0 20px var(--neon-cyan);
+}
+
+.machine-header h1 {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan);
+  margin: 0;
+  letter-spacing: 4px;
+}
+
+.machine-header p {
+  color: #888;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+#pad-bank {
+  display: grid;
+  grid-template-columns: repeat(3, 110px);
+  gap: 15px;
+}
+
+.drum-pad {
+  width: 110px;
+  height: 80px;
+  background: #222;
+  border: 2px solid var(--neon-pink);
+  color: white;
+  border-radius: 10px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.1s;
+  box-shadow: 0 0 5px rgba(255, 0, 255, 0.3);
+}
+
+.drum-pad.active, .drum-pad:active {
+  background: var(--neon-pink);
+  box-shadow: 0 0 30px var(--neon-pink);
+  transform: scale(0.95);
+  color: black;
+}
+
+#display {
+  width: 100%;
+  height: 50px;
+  background: #000;
+  border: 1px solid var(--neon-green);
+  color: var(--neon-green);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.2rem;
+  text-shadow: 0 0 10px var(--neon-green);
+  border-radius: 5px;
+}
+
+
+** end of styles.css **
+
+** start of script.js **
+
+
+const drumPads = document.querySelectorAll('.drum-pad');
+const display = document.getElementById('display');
+
+
+function playAudio(pad) {
+  const audio = pad.querySelector('.clip');
+  
+  audio.currentTime = 0;
+  audio.play();
+  
+  // Update the display with the pad's ID
+  display.innerText = pad.id.replace(/-/g, ' ');
+}
+
+
+drumPads.forEach(pad => {
+  pad.addEventListener('click', () => {
+    playAudio(pad);
+  });
+});
+
+// Event Listener for Keyboard Keydown
+document.addEventListener('keydown', (event) => {
+  const key = event.key.toUpperCase();
+  const audio = document.getElementById(key);
+  
+  if (audio) {
+    const parentPad = audio.parentElement;
+    playAudio(parentPad);
+    
+    // "active" effect
+    parentPad.classList.add('active');
+    setTimeout(() => parentPad.classList.remove('active'), 100);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  const key = e.key.toUpperCase();
+  const audio = document.getElementById(key);
+  if (audio) {
+    const pad = audio.parentElement;
+    playAudio(pad);
+    pad.classList.add('active'); // Triggers the CSS transition
+    setTimeout(() => pad.classList.remove('active'), 100);
+  }
+});
+
+
+** end of script.js **
+
